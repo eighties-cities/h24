@@ -1,15 +1,15 @@
 package eighties.h24.tools
 
-import java.io.File
-
 import eighties.h24.dynamic.MoveMatrix
 import eighties.h24.dynamic.MoveMatrix.MoveMatrix
 import eighties.h24.generation.{WorldFeature, flowsFromEGT}
 import eighties.h24.space.BoundingBox
-import org.geotools.data.{DataUtilities, Transaction}
 import org.geotools.data.shapefile.ShapefileDataStoreFactory
+import org.geotools.data.{DataUtilities, Transaction}
 import org.locationtech.jts.geom.{Coordinate, GeometryFactory}
-import scopt._
+import scopt.*
+
+import java.io.File
 
 
 @main def MoveMatrixGenerator(args: String*): Unit = {
@@ -22,7 +22,7 @@ import scopt._
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("move matrix generator"),
       // option -f, --foo
@@ -81,8 +81,8 @@ import scopt._
 
   OParser.parse(parser, args, Config()) match {
     case Some(config) =>
-      import eighties.h24.dynamic._
-      import better.files._
+      import better.files.*
+      import eighties.h24.dynamic.*
       def population = WorldFeature.load(config.population.get)
       val bb = population.boundingBox
       Log.log("boundingBox = " + bb.minI + " " + bb.minJ + " " + bb.sideI + " " + bb.sideJ)

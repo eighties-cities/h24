@@ -1,22 +1,20 @@
 package eighties.h24
 
+import eighties.h24.generation.{LCell, dayTimeSlice, nightTimeSlice, timeSlices}
+import eighties.h24.social.*
+import eighties.h24.space.{Attraction, Index, Location, World}
+import eighties.h24.tools.random.*
+import monocle.function.all.index
+import monocle.*
 import org.locationtech.jts.geom.{Coordinate, Envelope}
 import org.locationtech.jts.index.strtree.STRtree
-import eighties.h24.tools.random.multinomial
-import eighties.h24.social.*
-import space.{Attraction, Index, Location, World}
-import eighties.h24.generation.{LCell, dayTimeSlice, nightTimeSlice, timeSlices}
-import monocle.function.all.index
-import monocle.{Lens, Traversal}
-import tools.random.*
-import monocle.*
 
 import scala.reflect.ClassTag
 import scala.util.Random
 
 object dynamic {
 
-  import MoveMatrix._
+  import MoveMatrix.*
 
   def reachable[T](index: Index[T]): Seq[(Int, Int)] =
     for
@@ -38,14 +36,6 @@ object dynamic {
 
   object MoveMatrix {
 
-    object TimeSlice {
-      def fromHours(from: Int, to: Int): TimeSlice = new TimeSlice(from * 60, to * 60)
-    }
-
-    case class TimeSlice(from: Int, to: Int) {
-      def length: Int = to - from
-      override def toString = s"${from}_$to"
-    }
 
     def isIncluded(t1: TimeSlice, t2: TimeSlice) = t1.from >= t2.from && t1.to <= t2.to
     def overlap(t1: TimeSlice, t2: TimeSlice) = {
@@ -67,37 +57,41 @@ object dynamic {
 
     def split(t: TimeSlice, timeSlices: Vector[TimeSlice]) = timeSlices.toArray.flatMap(extract(t))
 
-    object Move {
-      def location = Focus[Move](_.locationIndex) composeIso Location.indexIso
+    object Move:
+      export eighties.h24.types.Move.apply
+      def location = Focus[Move](_.locationIndex) andThen Location.indexIso
       def apply(location: Location, ratio: Float) = new Move(Location.toIndex(location), ratio)
-    }
 
-    object CellMatrix {
+    object TimeSlice:
+      export eighties.h24.types.TimeSlice.apply
+      def fromHours(from: Int, to: Int): TimeSlice = new TimeSlice(from * 60, to * 60)
+
+    object CellMatrix:
       def get(location: Location)(cellMatrix: CellMatrix) = cellMatrix(location._1)(location._2)
       def update(location: Location)(cellMatrix: CellMatrix, value: Cell) = cellMatrix(location._1)(location._2) = value
       def modify(f: (Cell, Location) => Cell)(matrix: CellMatrix): CellMatrix =
         matrix.zipWithIndex.map { case(line, i) => line.zipWithIndex.map { case(c, j) => f(c, (i, j)) } }
 
-    }
-
-    object Cell {
+    object Cell:
       def empty: Cell = Map()
-    }
 
-    type MoveMatrix = Vector[(TimeSlice, CellMatrix)]
-    type CellMatrix = Array[Array[Cell]]
-    type Cell = Map[AggregatedSocialCategory, Array[Move]]
+    type MoveMatrix = eighties.h24.types.MoveMatrix
+    type CellMatrix = eighties.h24.types.CellMatrix
+    type Cell = eighties.h24.types.Cell
 
     type LocatedCell = (TimeSlice, Int, Int) => Cell
-    case class Move(locationIndex: Short, ratio: Float)
+
+    type Move = eighties.h24.types.Move
+    type TimeSlice = eighties.h24.types.TimeSlice
+
 
     def cellName(t: TimeSlice, i: Int, j: Int) = s"${t.from}-${t.to}_${i}_$j"
 
     def getLocatedCells(timeSlice: MoveMatrix) =
-      for {
+      for
         (ts, matrix) <- timeSlice
         (l, c) <- getLocatedCellsFromCellMatrix(matrix)
-      } yield (ts, l, c)
+      yield (ts, l, c)
 
     def getLocatedCellsFromCellMatrix(matrix: CellMatrix) =
       for {
@@ -151,7 +145,7 @@ object dynamic {
     def noMove(i: Int, j: Int) =
       Vector.tabulate(i, j) {(ii, jj) => AggregatedSocialCategory.all.map { c => c -> Vector((ii, jj) -> 1.0) }.toMap }
 
-    import boopickle.Default._
+    import boopickle.Default.*
 
     implicit val categoryPickler: Pickler[SocialCategory] = transformPickler((i: Int) => SocialCategory.all(i))(s => SocialCategory.all.indexOf(s))
     implicit val aggregatedCategoryPickler: Pickler[AggregatedSocialCategory] = transformPickler((i: Int) => AggregatedSocialCategory.all(i))(s => AggregatedSocialCategory.all.indexOf(s))
@@ -166,10 +160,10 @@ object dynamic {
       getLocatedCells(moves).foreach { case (t, l, cell) => save(t, l, cell) }
     }
 
-    def save(moves: MoveMatrix, file: java.io.File) = {
+    def save(moves: MoveMatrix, file: java.io.File) =
       file.getParentFile.mkdirs
 
-      import org.mapdb._
+      import org.mapdb.*
       val db = DBMaker.fileDB(file)
         .fileMmapEnableIfSupported() // Only enable mmap on supported platforms
         .fileMmapPreclearDisable()   // Make mmap file faster
@@ -183,10 +177,10 @@ object dynamic {
 
       MoveMatrix.saveCell(moves, save)
       db.close()
-    }
+
 
     def load(file: java.io.File) =
-      import org.mapdb._
+      import org.mapdb.*
 
       val thread = Thread.currentThread()
       val cl = thread.getContextClassLoader
@@ -203,29 +197,6 @@ object dynamic {
 
         db.hashMap("moves").createOrOpen.asInstanceOf[HTreeMap[(Location, TimeSlice), Cell]]
       } finally thread.setContextClassLoader(cl)
-
-//      val os = new FileOutputStream((file / timeSlicesFileName).toJava)
-//      try os.getChannel.write(Pickle.intoBytes(moves.map(_._1)))
-//      finally os.close()
-
-
-    //    def load(file: File) = {
-    //      val is = new FileInputStream(file.toJava)
-    //      try Unpickle[MoveMatrix].fromBytes(is.getChannel.toMappedByteBuffer)
-    //      finally is.close()
-    //    }
-
-//    def loadTimeSlices(file: File) = {
-//      val is = new FileInputStream((file / timeSlicesFileName).toJava)
-//      try Unpickle[Cell].fromBytes(is.getChannel.toMappedByteBuffer)
-//      finally is.close()
-//    }
-
-//    def loadCell(file: File, t: TimeSlice, i: Int, j: Int) = {
-//      val is = new FileInputStream((file / cellName(t, i, j)).toJava)
-//      try Unpickle[Cell].fromBytes(is.getChannel.toMappedByteBuffer)
-//      finally is.close()
-//    }
 
   }
 

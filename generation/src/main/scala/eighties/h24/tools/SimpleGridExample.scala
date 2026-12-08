@@ -1,11 +1,11 @@
 package eighties.h24.tools
 
-import java.util.Calendar
-
 import better.files.File
-import eighties.h24.generation._
+import eighties.h24.generation.*
 import eighties.h24.space.BoundingBox
-import monocle._
+import monocle.*
+
+import java.util.Calendar
 
 @main def SimpleGridExample(args: String*): Unit = {
 

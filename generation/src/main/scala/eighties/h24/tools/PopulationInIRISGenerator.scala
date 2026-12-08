@@ -1,16 +1,16 @@
 package eighties.h24.tools
 
-import java.util
-
+import better.files.*
 import better.files.Dsl.SymbolicOperations
-import better.files._
-import eighties.h24.generation._
+import eighties.h24.generation.*
 import eighties.h24.social.{Age, Education}
-import eighties.h24.tools.Log._
+import eighties.h24.tools.Log.*
 import org.geotools.geometry.jts.ReferencedEnvelope
 import org.geotools.referencing.CRS
 import org.locationtech.jts.geom.GeometryFactory
 import scopt.OParser
+
+import java.util
 
 /**
  * Generate a synthetic population in IRIS and export it as a CSV file.
@@ -25,7 +25,7 @@ import scopt.OParser
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("population generator"),
       opt[java.io.File]('c', "contour")

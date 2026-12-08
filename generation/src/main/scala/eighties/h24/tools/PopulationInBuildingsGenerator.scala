@@ -1,11 +1,9 @@
 package eighties.h24.tools
 
-import java.util
-
-import better.files._
-import eighties.h24.generation._
+import better.files.*
+import eighties.h24.generation.*
 import eighties.h24.social.{Age, Education}
-import eighties.h24.tools.Log._
+import eighties.h24.tools.Log.*
 import eighties.h24.tools.random.multinomial
 import org.geotools.data.shapefile.ShapefileDataStore
 import org.geotools.data.{DataUtilities, DefaultTransaction}
@@ -16,6 +14,7 @@ import org.locationtech.jts.geom.{GeometryFactory, MultiPolygon}
 import org.locationtech.jts.index.strtree.STRtree
 import scopt.OParser
 
+import java.util
 import scala.util.Try
 
 /**
@@ -32,7 +31,7 @@ import scala.util.Try
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("population generator"),
       opt[java.io.File]('c', "contour")

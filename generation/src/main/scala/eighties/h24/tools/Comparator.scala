@@ -1,16 +1,16 @@
 package eighties.h24.tools
 
-import java.util
-import java.util.Calendar
-
 import better.files.Dsl.SymbolicOperations
 import better.files.File
-import eighties.h24.generation._
-import eighties.h24.social._
+import eighties.h24.generation.*
+import eighties.h24.social.*
 import org.geotools.data.DataStoreFinder
 import org.geotools.factory.CommonFactoryFinder
 import org.geotools.util.factory.GeoTools
 import org.opengis.feature.simple.SimpleFeature
+
+import java.util
+import java.util.Calendar
 
 @main def Comparator(args: String*): Unit = {
   val dataDirectory = File("data")

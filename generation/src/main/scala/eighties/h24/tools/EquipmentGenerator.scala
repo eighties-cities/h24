@@ -1,13 +1,13 @@
 package eighties.h24.tools
 
-import java.io.{BufferedWriter, FileWriter}
-
-import better.files._
+import better.files.*
 import eighties.h24.generation
-import eighties.h24.generation._
+import eighties.h24.generation.*
 import org.apache.commons.math3.random.JDKRandomGenerator
 import org.geotools.data.shapefile.ShapefileDataStoreFactory
 import org.geotools.data.{DataUtilities, Transaction}
+
+import java.io.{BufferedWriter, FileWriter}
 
 @main def EquipmentGenerator (args: String*): Unit = {
 
@@ -37,7 +37,7 @@ import org.geotools.data.{DataUtilities, Transaction}
   val bpeFile = path / "bpe14-IDF.csv.lzma"
 
   for ((feature, i) <- generation.generateEquipments(bpeFile, shpData, _ => true, rng).get.zipWithIndex) {
-    import feature._
+    import feature.*
     def discrete(v:Double) = (v / 1000.0).toInt
     val cellX = discrete(location._1)
     val cellY = discrete(location._2)

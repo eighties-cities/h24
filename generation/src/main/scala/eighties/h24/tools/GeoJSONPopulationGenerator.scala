@@ -1,15 +1,15 @@
 package eighties.h24.tools
 
-import java.util.Calendar
-
 import better.files.File
-import org.locationtech.jts.geom.{Coordinate, GeometryFactory}
 import eighties.h24.generation.WorldFeature
 import org.geotools.data.DataUtilities
 import org.geotools.feature.DefaultFeatureCollection
 import org.geotools.feature.simple.SimpleFeatureBuilder
 import org.geotools.geojson.feature.FeatureJSON
 import org.geotools.referencing.CRS
+import org.locationtech.jts.geom.{Coordinate, GeometryFactory}
+
+import java.util.Calendar
 
 @main def GeoJSONPopulationGenerator(args: String*): Unit = {
   
@@ -36,7 +36,7 @@ import org.geotools.referencing.CRS
   for {
     (feature, _) <- res.individualFeatures.zipWithIndex
   } {
-    import feature._
+    import feature.*
     val point = geometryFactory.createPoint(new Coordinate(location._1.toDouble + 500.0, location._2.toDouble + 500.0))
     point.setUserData(crs)
     val values = Array[AnyRef](

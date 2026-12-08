@@ -1,11 +1,11 @@
 package eighties.h24.tools
 
-import better.files._
-import eighties.h24.generation._
-import eighties.h24.space._
+import better.files.*
+import eighties.h24.generation.*
+import eighties.h24.space.*
+import eighties.h24.tools.Log.*
+import monocle.*
 import scopt.OParser
-import Log._
-import monocle._
 
 /**
  * Generate a synthetic population.
@@ -22,7 +22,7 @@ import monocle._
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("population generator"),
       opt[java.io.File]('c', "contour")

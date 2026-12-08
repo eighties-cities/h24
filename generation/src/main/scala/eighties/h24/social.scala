@@ -1,7 +1,7 @@
 package eighties.h24
 
-import eighties.h24.generation._
-import monocle._
+import eighties.h24.generation.*
+import monocle.*
 
 /*
  * Copyright (C) 2019 Romain Reuillon
@@ -91,7 +91,7 @@ object social {
   }
 
 
-  type AggregatedAge = Byte
+  export eighties.h24.types.AggregatedAge
 
   object AggregatedAge {
 
@@ -122,7 +122,7 @@ object social {
       }
   }
 
-  type Sex = Byte
+  export eighties.h24.types.Sex
 
   object Sex {
 
@@ -176,7 +176,7 @@ object social {
       }
   }
 
-  type AggregatedEducation = Byte
+  export eighties.h24.types.AggregatedEducation
 
   object AggregatedEducation {
     val Low: AggregatedEducation = 0.toByte
@@ -203,13 +203,13 @@ object social {
   }
 
 
-  object SocialCategory {
+  object SocialCategory:
     def all: Array[SocialCategory] =
-      for {
+      for
         age <- Age.all
         sex <- Sex.all
         education <- Education.all
-      } yield SocialCategory(age, sex, education)
+      yield SocialCategory(age, sex, education)
 
     def apply(feature: IndividualFeature): SocialCategory =
       new SocialCategory(
@@ -217,12 +217,12 @@ object social {
         age = Age(feature.ageCategory),
         education = Education(feature.education))
 
-  }
-
   case class SocialCategory(age: Age, sex: Sex, education: Education)
 
 
-  object AggregatedSocialCategory {
+  object AggregatedSocialCategory:
+    export eighties.h24.types.AggregatedSocialCategory.apply
+
     def apply(category: SocialCategory): AggregatedSocialCategory =
       new AggregatedSocialCategory(
         age = AggregatedAge(category.age),
@@ -234,11 +234,11 @@ object social {
       AggregatedSocialCategory(SocialCategory(feature))
 
     lazy val all: Array[AggregatedSocialCategory] =
-      for {
+      for
         sex <- Sex.all
         age <- AggregatedAge.all
         education <- AggregatedEducation.all
-      } yield AggregatedSocialCategory(age, sex, education)
+      yield AggregatedSocialCategory(age, sex, education)
 
     def toCode(aggregatedSocialCategory: AggregatedSocialCategory): Array[String] =
       Array(
@@ -251,14 +251,7 @@ object social {
     def sexValue: PLens[AggregatedAge, AggregatedAge, Sex, Sex] = shortAggregatedSocialCategoryIso composeLens Focus[AggregatedSocialCategory](_.sex)
     def educationValue: PLens[AggregatedAge, AggregatedAge, AggregatedEducation, AggregatedEducation] = shortAggregatedSocialCategoryIso composeLens Focus[AggregatedSocialCategory](_.education)
     def shortAggregatedSocialCategoryIso: Iso[AggregatedAge, AggregatedSocialCategory] = monocle.Iso[Byte, AggregatedSocialCategory](i => all(i.toInt - Byte.MinValue))(c => (all.indexOf(c) + Byte.MinValue).toByte)
-  }
-
-
-  case class AggregatedSocialCategory(
-    age: AggregatedAge,
-    sex: Sex,
-    education: AggregatedEducation)
-
-
+  
+  type AggregatedSocialCategory = eighties.h24.types.AggregatedSocialCategory
   type ShortAggregatedSocialCategory = Short
 }

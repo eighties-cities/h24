@@ -1,12 +1,12 @@
 package eighties.h24
 
 
-import eighties.h24.social._
-import monocle.Monocle._
-import monocle._
-import monocle.macros._
 import eighties.h24.generation.IndividualFeature
-import eighties.h24.tools.lens._
+import eighties.h24.social.*
+import eighties.h24.tools.lens.*
+import monocle.*
+import monocle.Monocle.*
+import monocle.macros.*
 
 import scala.collection.View
 import scala.collection.mutable.ArrayBuffer

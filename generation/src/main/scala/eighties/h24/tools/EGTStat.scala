@@ -1,3 +1,5 @@
+package eighties.h24.tools
+
 //package eighties.h24.tools
 //
 //import better.files._

@@ -1,6 +1,6 @@
 package eighties.h24.tools
 
-import eighties.h24.generation._
+import eighties.h24.generation.*
 import eighties.h24.social.{Age, AggregatedSocialCategory, Education}
 import eighties.h24.space.Index
 import org.geotools.data.{DataUtilities, DefaultTransaction}
@@ -10,7 +10,7 @@ import org.geotools.referencing.CRS
 import org.locationtech.jts.geom.{Coordinate, GeometryFactory}
 import scopt.OParser
 
-import java.io.{File => JFile}
+import java.io.File as JFile
 import java.util
 import scala.collection.mutable.ArrayBuffer
 
@@ -23,7 +23,7 @@ import scala.collection.mutable.ArrayBuffer
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("population export as geopackage"),
       opt[java.io.File]('p', "population")
@@ -128,7 +128,7 @@ import scala.collection.mutable.ArrayBuffer
           (feature, index) <- res.individualFeatures.zipWithIndex
         } {
           if (index % 100000 == 0) Log.log(s"$index")
-          import feature._
+          import feature.*
           def point = geometryFactory.createPoint(new Coordinate(obbox.minI + location._1.toDouble * gridSize + gridSize / 2, obbox.minJ + location._2.toDouble * gridSize + gridSize / 2))
 
           val values = Array[AnyRef](

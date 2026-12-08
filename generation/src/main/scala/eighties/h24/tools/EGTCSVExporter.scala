@@ -17,11 +17,9 @@ package eighties.h24.tools
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import java.io.File
-
-import com.github.tototoshi.csv.CSVWriter
+import com.github.tototoshi.csv.{CSVWriter, defaultCSVFormat}
+import eighties.h24.dynamic.*
 import eighties.h24.dynamic.MoveMatrix.Move
-import eighties.h24.dynamic._
 import eighties.h24.generation
 import eighties.h24.generation.WorldFeature
 import eighties.h24.social.{AggregatedAge, AggregatedEducation, AggregatedSocialCategory, Sex}
@@ -29,10 +27,10 @@ import eighties.h24.space.{BoundingBox, Location}
 import org.geotools.geometry.jts.JTS
 import org.geotools.referencing.CRS
 import org.locationtech.jts.geom.Coordinate
-import scopt._
+import scopt.*
 
+import java.io.File
 import scala.jdk.CollectionConverters.MapHasAsScala
-import com.github.tototoshi.csv.defaultCSVFormat
 
 /**
  */
@@ -50,7 +48,7 @@ import com.github.tototoshi.csv.defaultCSVFormat
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("move matrix export as CSV"),
       // option -f, --foo
@@ -94,7 +92,7 @@ import com.github.tototoshi.csv.defaultCSVFormat
 
   OParser.parse(parser, args, Config()) match {
     case Some(c) =>
-      import better.files._
+      import better.files.*
 
       val world = WorldFeature.load(c.population.get)
       val bb = world.originalBoundingBox

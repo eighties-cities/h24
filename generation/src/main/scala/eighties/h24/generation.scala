@@ -1,30 +1,29 @@
 package eighties.h24
 
-import java.io.{BufferedInputStream, FileInputStream, FileOutputStream}
-import java.text.SimpleDateFormat
-
-import better.files._
+import better.files.*
 import com.github.tototoshi.csv.{CSVFormat, CSVReader, DefaultCSVFormat}
-import dynamic.MoveMatrix
-import dynamic.MoveMatrix.{Cell, TimeSlice}
+import eighties.h24.dynamic.MoveMatrix
+import eighties.h24.dynamic.MoveMatrix.{Cell, TimeSlice}
 import eighties.h24.sampling.{classical_IPF, decomposeAgeSex, nonZero}
-import eighties.h24.social._
+import eighties.h24.social.*
+import eighties.h24.space.{BoundingBox, Location}
 import eighties.h24.tools.Log
-import space.{BoundingBox, Location}
-import eighties.h24.tools.random._
+import eighties.h24.tools.random.*
+import monocle.*
 import org.apache.commons.compress.compressors.lzma.LZMACompressorInputStream
 import org.geotools.data.shapefile.ShapefileDataStore
 import org.geotools.geometry.jts.{JTS, JTSFactoryFinder}
 import org.geotools.referencing.CRS
 import org.joda.time.{DateTime, DateTimeFieldType}
-import org.locationtech.jts.geom.{Coordinate, Envelope, GeometryCollection, GeometryFactory, MultiPolygon, Point, Polygon}
+import org.locationtech.jts.geom.*
 import org.locationtech.jts.index.strtree.STRtree
 import org.locationtech.jts.triangulate.ConformingDelaunayTriangulationBuilder
 import org.opengis.referencing.crs.CoordinateReferenceSystem
 import org.opengis.referencing.operation.MathTransform
 import scalaz.Memo
-import monocle._
 
+import java.io.{BufferedInputStream, FileInputStream, FileOutputStream}
+import java.text.SimpleDateFormat
 import scala.collection.mutable.ArrayBuffer
 import scala.io.Source
 import scala.util.{Failure, Random, Success, Try}
@@ -52,7 +51,7 @@ object  generation {
   case class AreaID(id: String) extends AnyVal
 
   object WorldFeature {
-    import boopickle.Default._
+    import boopickle.Default.*
 
     def save(features: WorldFeature, file: java.io.File): Int = {
       file.getParentFile.mkdirs()
@@ -644,7 +643,7 @@ object  generation {
       }.filter(_.age.from >= 15)
     }
   }
-  import MoveMatrix._
+  import MoveMatrix.*
 
   /**
   Add the contribution of a flow to a cell for the given time slice.

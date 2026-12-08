@@ -1,13 +1,13 @@
 package eighties.h24.tools
 
-import java.io.{File => JFile}
-
-import org.locationtech.jts.geom.{Coordinate, GeometryFactory}
+import eighties.h24.generation.*
+import eighties.h24.social.{Age, Education}
 import org.geotools.data.shapefile.ShapefileDataStoreFactory
 import org.geotools.data.{DataUtilities, Transaction}
-import eighties.h24.generation._
-import eighties.h24.social.{Age, Education}
+import org.locationtech.jts.geom.{Coordinate, GeometryFactory}
 import scopt.OParser
+
+import java.io.File as JFile
 
 @main def PopulationShapefileExporter(args: String*): Unit = {
   
@@ -18,7 +18,7 @@ import scopt.OParser
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("population export as shapefile"),
       opt[java.io.File]('p', "population")
@@ -55,7 +55,7 @@ import scopt.OParser
       for {
         feature <- res.individualFeatures
       } {
-        import feature._
+        import feature.*
         val point = geometryFactory.createPoint(new Coordinate(bbox.minI + location._1.toDouble*gridSize + gridSize/2, bbox.minJ + location._2.toDouble*gridSize + gridSize/2))
         val values = Array[AnyRef](
           point,

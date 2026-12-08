@@ -17,17 +17,16 @@ package eighties.h24.tools
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import java.io.File
-
+import eighties.h24.dynamic.*
 import eighties.h24.dynamic.MoveMatrix.TimeSlice
-import eighties.h24.dynamic._
 import eighties.h24.generation.WorldFeature
 import eighties.h24.space.BoundingBox
 import org.geotools.data.shapefile.ShapefileDataStoreFactory
 import org.geotools.data.{DataUtilities, Transaction}
 import org.locationtech.jts.geom.{Coordinate, GeometryFactory}
-import scopt._
+import scopt.*
 
+import java.io.File
 import scala.jdk.CollectionConverters.IteratorHasAsScala
 
 /**
@@ -42,7 +41,7 @@ import scala.jdk.CollectionConverters.IteratorHasAsScala
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("move matrix tester"),
       opt[File]('p', "population")
@@ -66,7 +65,7 @@ import scala.jdk.CollectionConverters.IteratorHasAsScala
 
   OParser.parse(parser, args, Config()) match {
     case Some(c) =>
-      import better.files._
+      import better.files.*
 
       val world = WorldFeature.load(c.population.get)
       val bb = world.originalBoundingBox

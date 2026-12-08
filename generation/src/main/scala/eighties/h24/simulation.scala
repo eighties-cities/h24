@@ -19,7 +19,7 @@ package eighties.h24
 
 import eighties.h24.dynamic.MoveMatrix.{LocatedCell, TimeSlice}
 import eighties.h24.dynamic.{MoveMatrix, assignFixedLocation, assignFixedLocationFromMoveMatrix, stableDestinationOrMoveInMoveMatrix}
-import eighties.h24.generation.{IndividualFeature, WorldFeature, dayTimeSlice, nightTimeSlice, timeSlices}
+import eighties.h24.generation.*
 import eighties.h24.social.AggregatedSocialCategory
 import eighties.h24.space.{BoundingBox, Location, World, generateWorld}
 import monocle.Lens

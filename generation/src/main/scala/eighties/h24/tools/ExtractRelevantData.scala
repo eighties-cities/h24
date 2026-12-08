@@ -1,12 +1,10 @@
 package eighties.h24.tools
 
-import java.io.{BufferedOutputStream, File, FileNotFoundException, FileOutputStream, IOException}
-import java.util.NoSuchElementException
-import com.github.tototoshi.csv.CSVWriter
+import com.github.tototoshi.csv.{CSVWriter, defaultCSVFormat}
 import org.apache.commons.compress.compressors.lzma.LZMACompressorOutputStream
 import org.apache.poi.ss.usermodel.{Cell, CellType, Row, Sheet}
-import org.geotools.data.{DataStore, DataStoreFinder, Query, Transaction}
 import org.geotools.data.shapefile.{ShapefileDataStore, ShapefileDataStoreFactory}
+import org.geotools.data.{DataStore, DataStoreFinder, Query, Transaction}
 import org.geotools.factory.CommonFactoryFinder
 import org.geotools.geometry.jts.JTS
 import org.geotools.referencing.CRS
@@ -14,10 +12,10 @@ import org.locationtech.jts.geom.Geometry
 import org.opengis.feature.simple.SimpleFeature
 import scopt.OParser
 
-import scala.util.{Failure, Try}
-import com.github.tototoshi.csv.defaultCSVFormat
-
+import java.io.*
 import java.util
+import java.util.NoSuchElementException
+import scala.util.{Failure, Try}
 
 @main def ExtractRelevantData(args: String*): Unit = {
   case class Config(
@@ -30,7 +28,7 @@ import java.util
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("relevant data extractor"),
       opt[File]('c', "contour")

@@ -1,16 +1,12 @@
 package eighties.h24.tools
 
-import java.awt.Color
-import java.awt.image.BufferedImage
-import java.io.File
-
 import eighties.h24.dynamic.MoveMatrix.TimeSlice
-import eighties.h24.generation._
-import eighties.h24.simulation._
+import eighties.h24.generation.*
+import eighties.h24.simulation.*
 import eighties.h24.social.AggregatedSocialCategory
 import eighties.h24.space.{BoundingBox, Index, Location, World}
-import monocle.function.all._
-import monocle._
+import monocle.*
+import monocle.function.all.*
 import org.geotools.coverage.grid.GridCoverageFactory
 import org.geotools.gce.geotiff.GeoTiffFormat
 import org.geotools.geometry.jts.ReferencedEnvelope
@@ -18,6 +14,9 @@ import org.geotools.referencing.CRS
 import org.opengis.referencing.crs.CoordinateReferenceSystem
 import scopt.OParser
 
+import java.awt.Color
+import java.awt.image.BufferedImage
+import java.io.File
 import scala.util.Random
 
 @main def SimulationApp(args: String*): Unit = {
@@ -163,7 +162,7 @@ import scala.util.Random
 
   val builder = OParser.builder[Config]
   val parser = {
-    import builder._
+    import builder.*
     OParser.sequence(
       programName("h24 simulator"),
       opt[File]('p', "population")
