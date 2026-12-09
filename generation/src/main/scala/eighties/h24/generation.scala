@@ -732,15 +732,7 @@ object  generation {
     }.toMap
   }
 
-  val timeSlices = Vector(
-    MoveMatrix.TimeSlice.fromHours(0, 8),
-    MoveMatrix.TimeSlice.fromHours(8, 16),
-    MoveMatrix.TimeSlice.fromHours(16, 24)
-  )
-
-  lazy val nightTimeSlice: TimeSlice = timeSlices(0)
-  lazy val dayTimeSlice: TimeSlice = timeSlices(1)
-  lazy val eveningTimeSlice: TimeSlice = timeSlices(2)
+  export eighties.h24.types.TimeSlice.{timeSlices, day => dayTimeSlice, night => nightTimeSlice, evening => eveningTimeSlice}
 
 //  def interval(timeSlice: MoveMatrix.TimeSlice) = {
 //    //val initialDate = new DateTime(2010, 1, 1, 0)
@@ -769,11 +761,12 @@ object  generation {
      * @return an interpolated matrix
      */
     def interpolate(moveMatrix: MoveMatrix): MoveMatrix = {
+      import eighties.h24.store.MoveMatrix
       moveMatrix.map {
         case (time, cellMatrix) =>
           // create a spatial index to find the neighbors in the matrix
           val index = new STRtree()
-          getLocatedCellsFromCellMatrix(cellMatrix).foreach { lc =>
+          MoveMatrix.getLocatedCellsFromCellMatrix(cellMatrix).foreach { lc =>
             val p = geomFactory.createPoint(new Coordinate(lc._1._1, lc._1._2))
             index.insert(p.getEnvelopeInternal, lc)
           }

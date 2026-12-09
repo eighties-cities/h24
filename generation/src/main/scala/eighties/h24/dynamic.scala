@@ -36,6 +36,7 @@ object dynamic {
 
   object MoveMatrix {
 
+    export eighties.h24.store.MoveMatrix.{load, save}
 
     def isIncluded(t1: TimeSlice, t2: TimeSlice) = t1.from >= t2.from && t1.to <= t2.to
     def overlap(t1: TimeSlice, t2: TimeSlice) = {
@@ -63,8 +64,8 @@ object dynamic {
       def apply(location: Location, ratio: Float) = new Move(Location.toIndex(location), ratio)
 
     object TimeSlice:
-      export eighties.h24.types.TimeSlice.apply
-      def fromHours(from: Int, to: Int): TimeSlice = new TimeSlice(from * 60, to * 60)
+      export eighties.h24.types.TimeSlice.{apply, fromHours}
+
 
     object CellMatrix:
       def get(location: Location)(cellMatrix: CellMatrix) = cellMatrix(location._1)(location._2)
@@ -86,19 +87,6 @@ object dynamic {
 
 
     def cellName(t: TimeSlice, i: Int, j: Int) = s"${t.from}-${t.to}_${i}_$j"
-
-    def getLocatedCells(timeSlice: MoveMatrix) =
-      for
-        (ts, matrix) <- timeSlice
-        (l, c) <- getLocatedCellsFromCellMatrix(matrix)
-      yield (ts, l, c)
-
-    def getLocatedCellsFromCellMatrix(matrix: CellMatrix) =
-      for {
-        (line, i) <- matrix.zipWithIndex
-        (c, j) <- line.zipWithIndex
-      } yield ((i, j), c)
-
 
     def cell(location: Location) =
       index[Vector[Vector[Cell]], Int, Vector[Cell]](location._1) composeOptional index(location._2)
@@ -156,47 +144,6 @@ object dynamic {
 //      finally os.close()
 //    }
 
-    def saveCell(moves: MoveMatrix, save: (TimeSlice, (Int, Int), MoveMatrix.Cell) => Unit): Unit = {
-      getLocatedCells(moves).foreach { case (t, l, cell) => save(t, l, cell) }
-    }
-
-    def save(moves: MoveMatrix, file: java.io.File) =
-      file.getParentFile.mkdirs
-
-      import org.mapdb.*
-      val db = DBMaker.fileDB(file)
-        .fileMmapEnableIfSupported() // Only enable mmap on supported platforms
-        .fileMmapPreclearDisable()   // Make mmap file faster
-        .cleanerHackEnable().make
-
-      val map = db.hashMap("moves").createOrOpen.asInstanceOf[HTreeMap[Any, Any]]
-
-      def save(timeSlice: TimeSlice, location: (Int, Int), cell: Cell) = {
-        map.put((location, timeSlice), cell)
-      }
-
-      MoveMatrix.saveCell(moves, save)
-      db.close()
-
-
-    def load(file: java.io.File) =
-      import org.mapdb.*
-
-      val thread = Thread.currentThread()
-      val cl = thread.getContextClassLoader
-
-      thread.setContextClassLoader(TimeSlice.getClass.getClassLoader)
-      try {
-        val db = DBMaker.fileDB(file)
-          .fileMmapEnableIfSupported() // Only enable mmap on supported platforms
-          .fileMmapPreclearDisable() // Make mmap file faster
-          .cleanerHackEnable()
-          .fileLockDisable() // Do not lock file (pb since db not closed)
-          .readOnly()
-          .make
-
-        db.hashMap("moves").createOrOpen.asInstanceOf[HTreeMap[(Location, TimeSlice), Cell]]
-      } finally thread.setContextClassLoader(cl)
 
   }
 

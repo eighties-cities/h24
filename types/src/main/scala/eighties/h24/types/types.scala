@@ -17,6 +17,35 @@ package eighties.h24.types
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+
+type Coordinate = (Double, Double)
+type Location = (Int, Int)
+
+type AggregatedAge = Byte
+type Sex = Byte
+type AggregatedEducation = Byte
+
+case class AggregatedSocialCategory(
+  age: AggregatedAge,
+  sex: Sex,
+  education: AggregatedEducation)
+
+
+
+object TimeSlice:
+  def fromHours(from: Int, to: Int): TimeSlice = new TimeSlice(from * 60, to * 60)
+
+  lazy val night: TimeSlice = timeSlices(0)
+  lazy val day: TimeSlice = timeSlices(1)
+  lazy val evening: TimeSlice = timeSlices(2)
+
+  val timeSlices = Vector(
+    TimeSlice.fromHours(0, 8),
+    TimeSlice.fromHours(8, 16),
+    TimeSlice.fromHours(16, 24)
+  )
+
+
 case class TimeSlice(from: Int, to: Int):
   def length: Int = to - from
   override def toString = s"${from}_$to"

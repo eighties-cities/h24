@@ -50,10 +50,11 @@ lazy val generation =
     "javax.media" % "jai_codec" % "1.1.3",
     "javax.media" % "jai_imageio" % "1.1",
     "org.apache.poi" % "poi-ooxml"  % "4.1.1"),
-  excludeDependencies += ExclusionRule("org.typelevel", "cats-kernel_2.13")) dependsOn(types)
+  excludeDependencies += ExclusionRule("org.typelevel", "cats-kernel_2.13")) dependsOn(types, store)
 
-
-lazy val types =
-  Project(id = "types", base = file("types")) settings(
+lazy val store =
+  Project(id = "store", base = file("store")) settings(
     libraryDependencies ++= Seq ("org.mapdb" % "mapdb" % "3.1.0")
-  )
+  ) dependsOn(types)
+
+lazy val types = Project(id = "types", base = file("types"))

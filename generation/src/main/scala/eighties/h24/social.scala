@@ -251,7 +251,7 @@ object social {
     def sexValue: PLens[AggregatedAge, AggregatedAge, Sex, Sex] = shortAggregatedSocialCategoryIso composeLens Focus[AggregatedSocialCategory](_.sex)
     def educationValue: PLens[AggregatedAge, AggregatedAge, AggregatedEducation, AggregatedEducation] = shortAggregatedSocialCategoryIso composeLens Focus[AggregatedSocialCategory](_.education)
     def shortAggregatedSocialCategoryIso: Iso[AggregatedAge, AggregatedSocialCategory] = monocle.Iso[Byte, AggregatedSocialCategory](i => all(i.toInt - Byte.MinValue))(c => (all.indexOf(c) + Byte.MinValue).toByte)
-  
+
   type AggregatedSocialCategory = eighties.h24.types.AggregatedSocialCategory
   type ShortAggregatedSocialCategory = Short
 }

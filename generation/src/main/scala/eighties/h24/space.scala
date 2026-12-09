@@ -14,10 +14,10 @@ import scala.reflect.ClassTag
 import scala.util.Random
 
 object space {
-  type Coordinate = (Double, Double)
-  type Location = (Int, Int)
 
-
+  type Location = eighties.h24.types.Location
+  type Coordinate = eighties.h24.types.Coordinate
+  
   object Location {
     def lowerBound(l1: Location, l2: Location): Location = (math.min(l1._1, l2._1), math.min(l1._2, l2._2))
     def upperBound(l1: Location, l2: Location): Location = (math.max(l1._1, l2._1), math.max(l1._2, l2._2))
