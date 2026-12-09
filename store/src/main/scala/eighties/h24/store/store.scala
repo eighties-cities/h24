@@ -19,6 +19,8 @@ package eighties.h24.store
 
 import eighties.h24.types.*
 
+type StoredMoveMatrix = org.mapdb.HTreeMap[(Location, TimeSlice), Cell]
+
 object MoveMatrix:
   def getLocatedCells(timeSlice: MoveMatrix) =
     for
@@ -52,7 +54,7 @@ object MoveMatrix:
     db.close()
 
 
-  def load(file: java.io.File) =
+  def load(file: java.io.File): StoredMoveMatrix =
     import org.mapdb.*
 
     val thread = Thread.currentThread()
